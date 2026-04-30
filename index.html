@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>DISCIPLINE PINK — трекер силы и ходьбы</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:#0a0512;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;color:#fdeef9;min-height:100vh;padding:18px 0 40px;position:relative;overflow-x:hidden}
+  body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 30% 20%,#1a0b26,#030008);z-index:-2}
+  body::after{content:'';position:fixed;top:-20%;left:-20%;width:140%;height:140%;background:radial-gradient(circle,rgba(236,72,153,0.15) 0%,rgba(0,0,0,0) 75%);z-index:-1;pointer-events:none;animation:aurora 18s ease infinite}
+  @keyframes aurora{0%{transform:translate(0%,0%) scale(1);opacity:0.5}50%{transform:translate(4%,3%) scale(1.08);opacity:0.8}100%{transform:translate(0%,0%) scale(1);opacity:0.5}}
+  .app-container{max-width:500px;margin:0 auto;padding:0 18px}
+  .lux-card{background:rgba(20,10,35,0.6);backdrop-filter:blur(22px);border-radius:44px;border:1px solid rgba(236,72,153,0.45);box-shadow:0 30px 50px -18px rgba(0,0,0,0.7);margin-bottom:20px}
+  .neon-nav{display:flex;gap:12px;background:rgba(0,0,0,0.45);backdrop-filter:blur(18px);padding:8px;border-radius:100px;margin-bottom:24px;border:1px solid rgba(236,72,153,0.6)}
+  .nav-glow{flex:1;background:transparent;border:none;padding:12px 0;border-radius:60px;font-weight:700;font-size:0.9rem;color:#c9a9df;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:0.2s}
+  .nav-glow span{font-size:1.3rem}
+  .nav-active-glow{background:linear-gradient(120deg,#ec4899,#be1868);color:#0a0512;box-shadow:0 4px 14px rgba(236,72,153,0.6)}
+  .hero-upper{display:flex;align-items:center;gap:22px;padding:24px 24px 16px}
+  .avatar-3d{background:radial-gradient(circle at 35% 30%,#331a45,#190628);width:85px;height:85px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3.8rem;box-shadow:0 15px 30px rgba(0,0,0,0.6),inset 0 1px 2px rgba(255,255,255,0.2),0 0 0 2px rgba(236,72,153,0.7)}
+  .chip-level{background:#ec489920;backdrop-filter:blur(12px);display:inline-flex;gap:8px;padding:6px 16px;border-radius:60px;font-weight:800;font-size:0.7rem;border:0.5px solid #ec4899;margin-bottom:12px}
+  .xp-lux{background:#0b0b1c;border-radius:40px;height:14px;overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 2px 8px black}
+  .xp-fill-lux{background:linear-gradient(95deg,#ec4899,#f9a8d4,#ec4899);width:0%;height:100%;border-radius:40px;box-shadow:0 0 10px #ec4899;transition:width 0.35s}
+  .xp-text-row{display:flex;justify-content:space-between;font-size:0.7rem;font-weight:600;color:#e0c5f5}
+  .goal-milestone{margin:4px 20px 18px 20px;background:rgba(0,0,0,0.45);border-radius:32px;padding:14px 20px}
+  .flex-between{display:flex;justify-content:space-between;font-weight:700;font-size:0.85rem;margin-bottom:10px}
+  .inspire-box{background:linear-gradient(135deg,rgba(236,72,153,0.12),rgba(0,0,0,0.4));border-radius:28px;padding:18px 20px;margin:0 16px 18px 16px;border-left:5px solid #ec4899}
+  .quote-text{font-style:italic;font-weight:500;font-size:0.9rem;line-height:1.35;margin-bottom:12px;color:#ffe6f5}
+  .nutrition-tip{background:rgba(0,0,0,0.5);border-radius:24px;padding:12px 16px;margin-top:6px;display:flex;gap:12px;align-items:center;font-size:0.8rem;font-weight:500}
+  .ex-lux{background:linear-gradient(145deg,rgba(28,15,45,0.8),rgba(15,8,30,0.9));border-radius:32px;padding:18px;margin:0 16px 16px 16px;border-left:6px solid #ec4899}
+  .ex-title-row{display:flex;justify-content:space-between;font-weight:800;font-size:1rem;margin-bottom:8px}
+  .progress-prem{background:#130b20;border-radius:40px;height:10px;margin:10px 0 16px;overflow:hidden}
+  .progress-prem-fill{background:linear-gradient(90deg,#ec4899,#fbcfe8);width:0%;height:100%;border-radius:40px;transition:width 0.2s}
+  .btn-prem{background:linear-gradient(105deg,#ec4899,#be1468);border:none;width:100%;padding:12px;border-radius:60px;font-weight:800;font-size:0.9rem;color:#0a0512;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all 0.2s;box-shadow:0 6px 16px rgba(236,72,153,0.4)}
+  .btn-prem:active{transform:scale(0.97)}
+  .walk-control{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:8px}
+  .walk-btn{background:#2d1b3d;border:none;padding:8px 16px;border-radius:40px;font-weight:700;color:#ffdfef;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .stats-head-fancy{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 8px;flex-wrap:wrap}
+  .streak-bling{background:rgba(236,72,153,0.2);border-radius:60px;padding:8px 22px;display:inline-flex;gap:8px;font-weight:800;backdrop-filter:blur(5px);border:0.5px solid #ec489960}
+  .calendar-lux{padding:12px 20px 16px}
+  .calendar-grid-lux{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+  .cal-lux-day{aspect-ratio:1/1;background:#1e1130;border-radius:18px;border:1px solid #3d2a57}
+  .cal-active-lux{background:#ec4899;box-shadow:0 0 12px #ec4899}
+  .chart-lux{padding:6px 16px 20px}
+  canvas{max-height:170px;width:100%}
+  .motivation-lux{margin:12px 20px 20px;padding:14px;border-radius:34px;text-align:center;font-weight:600;font-size:0.8rem}
+  .warning-bg{background:#dc262630;border-left:5px solid #f97316}
+  .success-bg{background:#ec489920;border-left:5px solid #ec4899}
+  .tiny-tip{font-size:0.7rem;text-align:center;padding:10px 16px 22px;opacity:0.75}
+  .grid-2-ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px 16px}
+  .mini-ex-card{background:rgba(30,15,50,0.7);border-radius:28px;padding:14px;border-left:4px solid #ec4899}
+  hr{border-color:#ec489930;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="neon-nav">
+    <button class="nav-glow" data-nav="home"><span>🏠</span> Главная</button>
+    <button class="nav-glow" data-nav="train"><span>💪</span> Тренировки</button>
+    <button class="nav-glow" data-nav="stats"><span>📊</span> Прогресс</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="homeView">
+    <div class="lux-card">
+      <div class="hero-upper">
+        <div class="avatar-3d" id="avatarLux">🌱</div>
+        <div class="rank-panel">
+          <div class="chip-level" id="levelChip">УРОВЕНЬ 1 🎯</div>
+          <div class="xp-lux"><div class="xp-fill-lux" id="xpFillLux"></div></div>
+          <div class="xp-text-row"><span>⚡ XP <span id="xpAmountLux">0</span></span><span>🎯 До след: <span id="xpNextLux">50</span></span></div>
+        </div>
+      </div>
+      <div class="goal-milestone">
+        <div class="flex-between"><span>🌸 ГЛОБАЛЬНАЯ ЦЕЛЬ</span><span><strong id="totalRepsLux">0</strong>/1000</span></div>
+        <div class="progress-prem"><div id="globalFillLux" class="progress-prem-fill"></div></div>
+      </div>
+      <div class="inspire-box" id="quoteBox">
+        <div class="quote-text" id="dailyQuote">«Дисциплина — это мост между целями и достижениями»</div>
+        <div class="quote-author" id="quoteAuthor">— Джим Рон</div>
+      </div>
+      <div class="inspire-box" style="background:rgba(0,0,0,0.35); margin-top:-6px;">
+        <div class="nutrition-tip" id="nutritionTip">🥗 <span id="tipText">Рекомендуем 2400 ккал + 150г белка</span></div>
+        <div class="nutrition-tip" id="extraTip" style="margin-top:8px;">💡 <span id="extraTipText">🚶 8000-10000 шагов в день ускоряют метаболизм</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ТРЕНИРОВКИ -->
+  <div id="trainView" style="display: none;">
+    <div class="lux-card" style="padding-bottom: 8px;">
+      <div class="ex-lux">
+        <div class="ex-title-row"><span>💪 Отжимания</span><span id="pushTrain">0/30</span></div>
+        <div class="progress-prem"><div id="pushTrainBar" class="progress-prem-fill"></div></div>
+        <button class="btn-prem" data-ex="push">➕ +1 отжимание</button>
+      </div>
+      <div class="ex-lux">
+        <div class="ex-title-row"><span>🏋️ Подтягивания</span><span id="pullTrain">0/10</span></div>
+        <div class="progress-prem"><div id="pullTrainBar" class="progress-prem-fill"></div></div>
+        <button class="btn-prem" data-ex="pull">➕ +1 подтягивание</button>
+      </div>
+      <div class="ex-lux">
+        <div class="ex-title-row"><span> Пресс</span><span id="absTrain">0/40</span></div>
+        <div class="progress-prem"><div id="absTrainBar" class="progress-prem-fill"></div></div>
+        <button class="btn-prem" data-ex="abs">➕ +1 пресс</button>
+      </div>
+      
+      <div class="grid-2-ex">
+        <div class="mini-ex-card">
+          <div class="ex-title-row"><span>🏋️ Приседания</span><span id="squatTrain">0/40</span></div>
+          <div class="progress-prem"><div id="squatBar" class="progress-prem-fill"></div></div>
+          <button class="btn-prem" data-ex="squat" style="padding:10px; font-size:0.8rem;">➕ +1 присед</button>
+        </div>
+        <div class="mini-ex-card">
+          <div class="ex-title-row"><span>⏱️ Планка (сек)</span><span id="plankTrain">0/60</span></div>
+          <div class="progress-prem"><div id="plankBar" class="progress-prem-fill"></div></div>
+          <button class="btn-prem" data-ex="plank" style="padding:10px; font-size:0.8rem;">➕ +10 сек</button>
+        </div>
+      </div>
+      
+      <div class="ex-lux" style="border-left-color:#f9a8d4;">
+        <div class="ex-title-row"><span>🚶‍♂️ Ходьба (км)</span><span id="walkTrain">0.0 / 10 км</span></div>
+        <div class="progress-prem"><div id="walkBar" class="progress-prem-fill"></div></div>
+        <div class="walk-control">
+          <button class="walk-btn" id="walkPlus05">➕ +0.5 км</button>
+          <button class="walk-btn" id="walkPlus1">➕ +1 км</button>
+          <button class="walk-btn" id="walkPlus2">➕ +2 км</button>
+        </div>
+        <div style="font-size:0.7rem; margin-top:10px; opacity:0.7;">✨ Каждый км = +3 XP, полезно для сердца и жиросжигания</div>
+      </div>
+      <div class="tiny-tip">💪 XP: отжим=2, подтяг=3, пресс=1, присед=1, планка 10сек=1, ходьба 1км=3. Лимиты: присед 40, планка 60сек, ходьба 10км/день</div>
+    </div>
+  </div>
+
+  <!-- СТАТИСТИКА -->
+  <div id="statsView" style="display: none;">
+    <div class="lux-card">
+      <div class="stats-head-fancy">
+        <div class="streak-bling">🔥 СТРИК: <strong id="streakStats">0</strong> дней</div>
+        <div style="background:#1a0b26; padding:6px 15px; border-radius:40px; font-size:0.7rem;">📅 <span id="lastDateStats">—</span></div>
+      </div>
+      <div class="calendar-lux">
+        <div style="font-weight:600; margin-bottom:8px;">🗓️ АКТИВНОСТЬ (28 дней)</div>
+        <div class="calendar-grid-lux" id="calendarLuxGrid"></div>
+      </div>
+      <div class="chart-lux">
+        <canvas id="eliteChartCanvas" width="400" height="160"></canvas>
+        <div style="font-size:0.65rem; text-align:center; margin-top: 8px;">📈 суммарные повторения (включая км ходьбы) за день</div>
+      </div>
+      <div id="dynamicMsg" class="motivation-lux success-bg">🔥 Твой стрик — твоя сила</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ------------------- РАСШИРЕННЫЙ СТЕЙТ -------------------
+  const LIMITS = { push: 30, pull: 10, abs: 40, squat: 40, plank: 60, walk: 10 };
+  const XP_REW = { push: 2, pull: 3, abs: 1, squat: 1, plank: 1, walk: 3 };
+
+  let state = {
+    push: 0, pull: 0, abs: 0, squat: 0, plank: 0, walk: 0,
+    xp: 0, level: 1, streak: 0, history: [], totalReps: 0, lastDate: null
+  };
+
+  const getToday = () => new Date().toISOString().slice(0,10);
+  
+  function calcTotalActivity() {
+    return state.push + state.pull + state.abs + state.squat + (state.plank/10) + state.walk;
+  }
+  
+  function resetDayIfNeeded() {
+    const today = getToday();
+    if (!state.lastDate) { state.lastDate = today; return; }
+    if (state.lastDate !== today) {
+      const yesterdayTotal = calcTotalActivity();
+      state.history.push(Math.floor(yesterdayTotal));
+      if (state.history.length > 60) state.history.shift();
+      state.streak = (yesterdayTotal > 0) ? state.streak + 1 : 0;
+      state.push = 0; state.pull = 0; state.abs = 0;
+      state.squat = 0; state.plank = 0; state.walk = 0;
+      state.lastDate = today;
+    }
+  }
+  
+  function syncMissedDays() {
+    if (!state.lastDate) return;
+    const today = getToday();
+    if (state.lastDate === today) return;
+    let cur = new Date(state.lastDate);
+    cur.setDate(cur.getDate()+1);
+    while (cur <= new Date(today)) {
+      state.history.push(0);
+      if (state.history.length > 60) state.history.shift();
+      state.streak = 0;
+      cur.setDate(cur.getDate()+1);
+    }
+    state.push = 0; state.pull = 0; state.abs = 0;
+    state.squat = 0; state.plank = 0; state.walk = 0;
+    state.lastDate = today;
+  }
+  
+  function addExercise(type, value = 1) {
+    resetDayIfNeeded();
+    let success = false;
+    let gainedXP = 0;
+    let addAmount = value;
+    
+    if (type === 'push' && state.push + addAmount <= LIMITS.push) { state.push += addAmount; gainedXP = XP_REW.push * addAmount; success = true; }
+    else if (type === 'pull' && state.pull + addAmount <= LIMITS.pull) { state.pull += addAmount; gainedXP = XP_REW.pull * addAmount; success = true; }
+    else if (type === 'abs' && state.abs + addAmount <= LIMITS.abs) { state.abs += addAmount; gainedXP = XP_REW.abs * addAmount; success = true; }
+    else if (type === 'squat' && state.squat + addAmount <= LIMITS.squat) { state.squat += addAmount; gainedXP = XP_REW.squat * addAmount; success = true; }
+    else if (type === 'plank' && state.plank + addAmount <= LIMITS.plank) { state.plank += addAmount; gainedXP = XP_REW.plank * (addAmount/10); success = true; }
+    else if (type === 'walk' && state.walk + addAmount <= LIMITS.walk) { state.walk += addAmount; gainedXP = XP_REW.walk * addAmount; success = true; }
+    
+    if (success) {
+      state.xp += gainedXP;
+      state.totalReps += (type === 'walk' ? addAmount : (type === 'plank' ? addAmount/10 : addAmount));
+      while (state.xp >= state.level * 50) state.level++;
+      saveToLocal();
+      refreshAllUI();
+    } else {
+      let msg = '';
+      if (type === 'push') msg = 'Лимит отжиманий (30)';
+      else if (type === 'pull') msg = 'Лимит подтягиваний (10)';
+      else if (type === 'abs') msg = 'Лимит пресса (40)';
+      else if (type === 'squat') msg = 'Лимит приседаний (40)';
+      else if (type === 'plank') msg = 'Лимит планки (60 сек в день)';
+      else if (type === 'walk') msg = 'Лимит ходьбы (10 км в день)';
+      showToast(`❌ ${msg} на сегодня`);
+    }
+  }
+  
+  function showToast(txt) {
+    let t = document.createElement('div');
+    t.innerText = txt;
+    t.style.position='fixed'; t.style.bottom='70px'; t.style.left='16px'; t.style.right='16px';
+    t.style.backgroundColor='#ec4899dd'; t.style.backdropFilter='blur(16px)'; t.style.padding='14px';
+    t.style.borderRadius='60px'; t.style.textAlign='center'; t.style.fontWeight='600'; t.style.zIndex='999';
+    t.style.color='white';
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(), 1700);
+  }
+  
+  function saveToLocal() {
+    localStorage.setItem('discipline_pink', JSON.stringify({
+      push:state.push, pull:state.pull, abs:state.abs, squat:state.squat, plank:state.plank, walk:state.walk,
+      xp:state.xp, level:state.level, streak:state.streak, history:state.history, totalReps:state.totalReps, lastDate:state.lastDate
+    }));
+  }
+  function loadFromLocal() {
+    let raw = localStorage.getItem('discipline_pink');
+    if(raw) {
+      try {
+        let d = JSON.parse(raw);
+        Object.assign(state, d);
+        if(!state.history) state.history = [];
+        if(state.squat === undefined) state.squat = 0;
+        if(state.plank === undefined) state.plank = 0;
+        if(state.walk === undefined) state.walk = 0;
+      } catch(e){}
+    }
+  }
+  
+  const quotes = [
+    { text: "«Каждое утро у нас есть два выбора: продолжить спать и видеть сны, или проснуться и преследовать их»", author: "— Арнольд Шварценеггер" },
+    { text: "«Дисциплина — это умение делать то, что нужно, когда это нужно, даже если не хочется»", author: "— неизвестный" },
+    { text: "«Ходьба 10 000 шагов в день снижает риск болезней сердца на 50%»", author: "— ВОЗ" },
+    { text: "«Тренировки без восстановления — путь к травмам. Спи 7-8 часов»", author: "— наука сна" },
+    { text: "«Приседания и ходьба укрепляют суставы и сжигают жир лучше любых диет»", author: "— эксперт" },
+    { text: "«Маленькие шаги каждый день создают большую гору достижений»", author: "— философия дисциплины" }
+  ];
+  
+  function getNutritionTip() {
+    const lvl = state.level;
+    const walkToday = state.walk;
+    if (lvl >= 8) return "🎀 Элита: 2800 ккал, белок 2г/кг, добавь BCAA и collagen";
+    if (lvl >= 5) return "💪 Активный: 2600 ккал, жиры 70г, углеводы 300г, пей 2.5л воды";
+    if (walkToday >= 5) return "🚶 Отличная ходьба! Для восстановления добавь 30г белка";
+    if (state.streak > 5) return "🔥 Стрик активный: увеличь калории на 200-300";
+    return "🥗 База: 2400-2500 ккал, белок 150г, сложные углеводы";
+  }
+  
+  function getExtraTip() {
+    const tips = [
+      "🚶 8000-10000 шагов = сжигание ~300-400 ккал",
+      "🍳 Завтрак с 30г белка ускоряет метаболизм",
+      "💧 Вода с лимоном утром запускает пищеварение",
+      "😴 7-8 часов сна повышает тестостерон на 15%",
+      "🏃‍♂️ Интервальная ходьба эффективнее для жиросжигания",
+      "🥑 Омега-3 уменьшает воспаление после тренировок",
+      "🧘‍♀️ Растяжка 10 мин после ходьбы снижает риск травм"
+    ];
+    return tips[Math.floor(Math.random() * tips.length)];
+  }
+  
+  function updateQuoteAndTip() {
+    const randomIndex = Math.floor(Math.random() * quotes.length);
+    const q = quotes[randomIndex];
+    document.getElementById('dailyQuote').innerHTML = q.text;
+    document.getElementById('quoteAuthor').innerHTML = q.author;
+    document.getElementById('tipText').innerHTML = getNutritionTip();
+    document.getElementById('extraTipText').innerHTML = getExtraTip();
+  }
+  
+  function refreshAllUI() {
+    const needXP = state.level*50;
+    const xpPercent = Math.min(100,(state.xp/needXP)*100);
+    document.getElementById('xpFillLux').style.width = `${xpPercent}%`;
+    document.getElementById('xpAmountLux').innerText = state.xp;
+    document.getElementById('xpNextLux').innerText = Math.max(0,needXP-state.xp);
+    document.getElementById('totalRepsLux').innerText = Math.floor(state.totalReps);
+    const goalGlob = Math.min(100, (state.totalReps/1000)*100);
+    document.getElementById('globalFillLux').style.width = `${goalGlob}%`;
+    document.getElementById('levelChip').innerHTML = `УРОВЕНЬ ${state.level} ${getLevelIcon(state.level)}`;
+    document.getElementById('avatarLux').innerHTML = getAvatarByLevel(state.level);
+    
+    document.getElementById('pushTrain').innerHTML = `${state.push}/${LIMITS.push}`;
+    document.getElementById('pullTrain').innerHTML = `${state.pull}/${LIMITS.pull}`;
+    document.getElementById('absTrain').innerHTML = `${state.abs}/${LIMITS.abs}`;
+    document.getElementById('pushTrainBar').style.width = `${(state.push/LIMITS.push)*100}%`;
+    document.getElementById('pullTrainBar').style.width = `${(state.pull/LIMITS.pull)*100}%`;
+    document.getElementById('absTrainBar').style.width = `${(state.abs/LIMITS.abs)*100}%`;
+    
+    document.getElementById('squatTrain').innerHTML = `${state.squat}/${LIMITS.squat}`;
+    document.getElementById('plankTrain').innerHTML = `${state.plank}/${LIMITS.plank} сек`;
+    document.getElementById('squatBar').style.width = `${(state.squat/LIMITS.squat)*100}%`;
+    document.getElementById('plankBar').style.width = `${(state.plank/LIMITS.plank)*100}%`;
+    const walkKm = state.walk;
+    document.getElementById('walkTrain').innerHTML = `${walkKm.toFixed(1)} / ${LIMITS.walk} км`;
+    document.getElementById('walkBar').style.width = `${(walkKm/LIMITS.walk)*100}%`;
+    
+    document.getElementById('streakStats').innerText = state.streak;
+    document.getElementById('lastDateStats').innerText = state.lastDate ? state.lastDate.slice(5) : '—';
+    renderCalendarGrid();
+    renderChartDynamic();
+    updateMotivationMsg();
+    updateQuoteAndTip();
+  }
+  
+  function getLevelIcon(lvl) { if(lvl>=12) return '👑🌸'; if(lvl>=8) return '⚡💗'; if(lvl>=5) return '💎'; if(lvl>=3) return '🌟'; return '🎯'; }
+  function getAvatarByLevel(lvl) { if(lvl>=12) return '🏆🎀'; if(lvl>=9) return '🐉💕'; if(lvl>=6) return '💪💖'; if(lvl>=4) return '😤💗'; return '🌱'; }
+  
+  function renderCalendarGrid() {
+    const container = document.getElementById('calendarLuxGrid');
+    container.innerHTML = '';
+    let hist = [...state.history];
+    while(hist.length < 28) hist.unshift(0);
+    if(hist.length > 28) hist = hist.slice(hist.length-28);
+    hist.forEach(val => {
+      const cell = document.createElement('div');
+      cell.className = `cal-lux-day ${val > 0 ? 'cal-active-lux' : ''}`;
+      container.appendChild(cell);
+    });
+  }
+  
+  let globalChart = null;
+  function renderChartDynamic() {
+    const ctx = document.getElementById('eliteChartCanvas').getContext('2d');
+    if(globalChart) globalChart.destroy();
+    let data = [...state.history];
+    if(data.length<4) while(data.length<7) data.unshift(0);
+    const labels = data.map((_,i)=>`-${data.length-i}`);
+    globalChart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: [{ label: 'активность (очки)', data, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.08)', borderWidth: 3, pointBackgroundColor: '#f9a8d4', pointBorderColor: '#831843', pointRadius: 3.5, tension: 0.25, fill: true }] },
+      options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#e0c5f5', font: { size: 10 } } } }, scales: { y: { grid: { color: '#2d1b4a' }, ticks: { color: '#c9a9df' } }, x: { ticks: { color: '#c9a9df', maxRotation: 0 } } } }
+    });
+  }
+  
+  function updateMotivationMsg() {
+    const msgDiv = document.getElementById('dynamicMsg');
+    if(state.streak === 0 && (state.history.length===0 || (state.history[state.history.length-1]===0 && calcTotalActivity()===0))) {
+      msgDiv.className = 'motivation-lux warning-bg';
+      msgDiv.innerHTML = '⚠️ Начни сегодня: сделай отжимание, присед или пройди 1 км. Даже маленький шаг меняет всё!';
+    } else if(state.streak >= 10) {
+      msgDiv.className = 'motivation-lux success-bg';
+      msgDiv.innerHTML = `🏆 ЛЕГЕНДАРНО! ${state.streak} дней дисциплины. Ты пример для подражания!`;
+    } else if(state.streak >= 5) {
+      msgDiv.className = 'motivation-lux success-bg';
+      msgDiv.innerHTML = `🔥 Огненная серия: ${state.streak} дня(-ей). Добавь ходьбы для ускорения прогресса!`;
+    } else if(state.streak > 0) {
+      msgDiv.className = 'motivation-lux success-bg';
+      msgDiv.innerHTML = `✅ Стрик ${state.streak} дня! Продолжай в том же духе.`;
+    } else {
+      msgDiv.className = 'motivation-lux warning-bg';
+      msgDiv.innerHTML = '💪 Сделай 10 приседаний или пройди 0.5 км — это запустит твой рост!';
+    }
+  }
+  
+  function setTab(tab) {
+    document.getElementById('homeView').style.display = tab === 'home' ? 'block' : 'none';
+    document.getElementById('trainView').style.display = tab === 'train' ? 'block' : 'none';
+    document.getElementById('statsView').style.display = tab === 'stats' ? 'block' : 'none';
+    document.querySelectorAll('.nav-glow').forEach(btn => btn.classList.remove('nav-active-glow'));
+    if(tab === 'home') document.querySelector('[data-nav="home"]').classList.add('nav-active-glow');
+    if(tab === 'train') document.querySelector('[data-nav="train"]').classList.add('nav-active-glow');
+    if(tab === 'stats') { document.querySelector('[data-nav="stats"]').classList.add('nav-active-glow'); renderChartDynamic(); }
+    if(tab === 'home') updateQuoteAndTip();
+    refreshAllUI();
+  }
+  
+  function init() {
+    loadFromLocal();
+    syncMissedDays();
+    resetDayIfNeeded();
+    saveToLocal();
+    refreshAllUI();
+    document.querySelectorAll('.nav-glow').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.getAttribute('data-nav')));
+    });
+    document.querySelectorAll('.btn-prem[data-ex]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const ex = btn.getAttribute('data-ex');
+        if(ex === 'plank') addExercise('plank', 10);
+        else addExercise(ex, 1);
+      });
+    });
+    document.getElementById('walkPlus05').addEventListener('click', () => addExercise('walk', 0.5));
+    document.getElementById('walkPlus1').addEventListener('click', () => addExercise('walk', 1));
+    document.getElementById('walkPlus2').addEventListener('click', () => addExercise('walk', 2));
+    setTab('home');
+  }
+  init();
+</script>
+</body>
+</html>
